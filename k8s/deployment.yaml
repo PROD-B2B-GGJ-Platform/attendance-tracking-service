@@ -1,0 +1,38 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attendance-tracking-service
+  namespace: framework-cluster
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: attendance-tracking-service
+  template:
+    metadata:
+      labels:
+        app: attendance-tracking-service
+    spec:
+      containers:
+      - name: attendance-tracking-service
+        image: ghcr.io/prod-b2b-ggj-platform/attendance-tracking-service:10.0.0.1
+        ports:
+        - containerPort: 8105
+        env:
+        - name: SERVER_ADDRESS
+          value: ":8105"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8105
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8105
